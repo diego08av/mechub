@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mecânica IA · Diagnóstico auxiliar de manutenção</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo-conteudo">
+      <a class="marca" href="/" aria-label="Mecânica IA, página inicial">
+        <span class="simbolo" aria-hidden="true">M</span>
+        <span>Mecânica <strong>IA</strong></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container principal-conteudo">
+    <div class="barra-estado" id="barra-estado" data-estado="carregando" hidden>
+      <div class="estado-texto">
+        <span class="estado-icone" id="estado-icone" aria-hidden="true">⚠</span>
+        <p id="estado" class="estado" role="status" aria-live="polite">Não foi possível carregar os serviços de análise.</p>
+      </div>
+      <button type="button" id="tentar-novamente" class="secundario pequeno">Tentar reconectar</button>
+    </div>
+
+    <nav class="abas" role="tablist" aria-label="Tipos de análise">
+      <button type="button" role="tab" class="aba ativa" id="tab-textual" aria-selected="true" aria-controls="painel-textual">
+        Análise de relato
+      </button>
+      <button type="button" role="tab" class="aba" id="tab-operacional" aria-selected="false" aria-controls="painel-operacional" tabindex="-1">
+        Usinagem (AI4I)
+      </button>
+      <button type="button" role="tab" class="aba" id="tab-vibracao" aria-selected="false" aria-controls="painel-vibracao" tabindex="-1">
+        Vibração
+      </button>
+    </nav>
+
+    <!-- ABA 1: ANÁLISE DE RELATO -->
+    <section id="painel-textual" class="painel" role="tabpanel" aria-labelledby="tab-textual">
+      <div class="grade">
+        <section class="cartao entrada" aria-labelledby="titulo-entrada">
+          <div class="cabecalho-cartao">
+            <h1 id="titulo-entrada">Descreva a ocorrência</h1>
+            <p>Escolha a área, o equipamento e relate o que foi observado</p>
+          </div>
+
+          <form id="formulario" novalidate>
+            <fieldset class="grupo-escolha">
+              <legend class="rotulo-campo">Área</legend>
+              <div id="botoes-area" class="lista-opcoes" role="group" aria-label="Área de equipamentos"></div>
+              <select id="area-equipamento" name="area" hidden></select>
+            </fieldset>
+
+            <fieldset class="grupo-escolha">
+              <legend class="rotulo-campo">Equipamento</legend>
+              <div id="botoes-equipamento" class="lista-opcoes" role="group" aria-label="Equipamento"></div>
+              <select id="equipamento" name="equipamento" hidden></select>
+              <p id="nota-suporte-equipamento" class="aviso-inline" hidden></p>
+            </fieldset>
+
+            <div id="bloco-variaveis-motor" class="bloco-motor" hidden>
+              <p class="rotulo-campo">Variáveis do motor (opcional)</p>
+              <div class="grade-motor">
+                <div class="campo-linha">
+                  <label for="motor-subsistema" class="rotulo-secundario">Subsistema afetado</label>
+                  <select id="motor-subsistema" class="campo-select"></select>
+                </div>
+                <div class="campo-linha">
+                  <label for="motor-condicao" class="rotulo-secundario">Momento da ocorrência</label>
+                  <select id="motor-condicao" class="campo-select"></select>
+                </div>
+                <div class="campo-linha campo-inteiro">
+                  <label for="motor-indicio" class="rotulo-secundario">Indício associado</label>
+                  <select id="motor-indicio" class="campo-select"></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="campo-grupo">
+              <label for="descricao" class="rotulo-campo">Descreva o problema</label>
+              <textarea
+                id="descricao"
+                name="descricao"
+                rows="4"
+                maxlength="2000"
+                placeholder="Ex.: A bomba está pingando óleo perto do eixo."
+                required
+                aria-describedby="contador erro-campo"
+              ></textarea>
+              <div class="rodape-campo">
+                <span id="contador" class="contador">0 / 2.000</span>
+              </div>
+              <div id="erro-campo" class="erro-campo" role="alert" hidden></div>
+            </div>
+
+            <div class="opcao-ia">
+              <label class="opcao-ia-controle" for="usar-ia">
+                <input
+                  type="checkbox"
+                  id="usar-ia"
+                  name="usar_ia"
+                  disabled
+                  aria-describedby="nota-ia-status"
+                >
+                <span>Usar IA (Gemini) para interpretar e responder</span>
+              </label>
+              <p id="nota-ia-status" class="nota-ia-status" hidden></p>
+            </div>
+
+            <div class="acoes-formulario">
+              <button class="principal" id="analisar" type="submit" disabled>Analisar ocorrência</button>
+              <button class="secundario" id="limpar" type="button">Limpar</button>
+            </div>
+
+            <details class="exemplos-recolhivel">
+              <summary>Testar com exemplos</summary>
+              <div class="exemplos-lista" role="group" aria-label="Exemplos de ocorrências">
+                <button type="button" class="chip-exemplo" data-area="rotativas" data-equipamento="bomba" data-exemplo="A bomba tá pingando óleo perto do eixo.">Vazamento perto do eixo</button>
+                <button type="button" class="chip-exemplo" data-area="rotativas" data-equipamento="motor" data-exemplo="O motor não está superaquecendo, mas está vibrando muito.">Negação com vibração</button>
+                <button type="button" class="chip-exemplo" data-area="rotativas" data-equipamento="bomba" data-exemplo="A bonba ta vazano.">Texto com erro de digitação</button>
+                <button type="button" class="chip-exemplo" data-area="rotativas" data-equipamento="bomba" data-exemplo="A bomba está vazando e fazendo barulho.">Múltiplos sintomas</button>
+                <button type="button" class="chip-exemplo" data-area="rotativas" data-equipamento="motor" data-exemplo="O motor faz barulho.">Apenas ruído (inconclusivo)</button>
+                <button type="button" class="chip-exemplo" data-area="geral" data-equipamento="nao_identificado" data-exemplo="A máquina está estranha.">Relato vago</button>
+              </div>
+            </details>
+          </form>
+        </section>
+
+        <section class="cartao resultado" aria-labelledby="titulo-resultado">
+          <div class="cabecalho-cartao">
+            <h2 id="titulo-resultado">Resultado da análise</h2>
+          </div>
+
+          <div id="vazio" class="vazio">
+            <h3>Nenhuma análise realizada ainda</h3>
+            <p>Selecione o equipamento, descreva o problema ao lado e clique em <strong>Analisar ocorrência</strong>.</p>
+          </div>
+
+          <div id="resultado" hidden aria-live="polite">
+            <div class="bloco-resultado-principal">
+              <span id="tipo" class="etiqueta"></span>
+              <h3 id="categoria"></h3>
+              <p id="sintomas-extras" class="apoio-destaque" hidden></p>
+              <div id="secao-a-inconsistencia" class="aviso-inline-alerta" hidden></div>
+            </div>
+
+            <div class="bloco-secao">
+              <div class="cabecalho-bloco">
+                <h4 class="titulo-bloco">Interpretação</h4>
+                <span id="selo-origem-ia" class="selo-origem" hidden></span>
+              </div>
+              <div id="resumo-interpretacao" class="texto-bloco texto-formatado"></div>
+              <p id="aviso-fallback-ia" class="aviso-inline" hidden></p>
+            </div>
+
+            <div id="bloco-hipoteses" class="bloco-secao" hidden>
+              <h4 class="titulo-bloco">Hipóteses para verificar na inspeção</h4>
+              <p class="nota-hipoteses">Possibilidades para orientar a verificação em campo — não comprovam a causa.</p>
+              <ul id="lista-hipoteses" class="lista-simples"></ul>
+            </div>
+
+            <div id="bloco-perguntas" class="bloco-secao">
+              <h4 class="titulo-bloco">O que precisamos saber</h4>
+              <ul id="secao-d-perguntas" class="lista-simples"></ul>
+              <div class="atalho-modulo" id="atalho-modulo-bloco" hidden>
+                <p id="modulo-recomendado-texto"></p>
+                <button type="button" id="ir-operacional" class="secundario pequeno">Abrir Dados operacionais</button>
+                <button type="button" id="ir-vibracao" class="secundario pequeno" hidden>Ver Vibração</button>
+              </div>
+            </div>
+
+            <div id="bloco-chat-ia" class="bloco-secao bloco-chat">
+              <h4 class="titulo-bloco">Tire dúvidas sobre esta ocorrência</h4>
+              <p class="nota-chat">Pergunte sobre causas prováveis, verificações em campo ou medições.</p>
+
+              <div class="chat-chips" role="group" aria-label="Perguntas rápidas sobre esta ocorrência">
+                <button type="button" class="chip-chat" data-chat-sugestao="O que checar primeiro?">O que checar primeiro?</button>
+                <button type="button" class="chip-chat" data-chat-sugestao="Quais riscos se continuar operando?">Quais riscos se continuar operando?</button>
+                <button type="button" class="chip-chat" data-chat-sugestao="O que medir antes de desmontar?">O que medir antes de desmontar?</button>
+              </div>
+
+              <div id="chat-mensagens" class="chat-mensagens" aria-live="polite" aria-relevant="additions"></div>
+
+              <form id="form-chat-ia" class="form-chat" novalidate>
+                <label for="chat-pergunta" class="sr-only">Sua pergunta</label>
+                <div class="chat-linha-envio">
+                  <input
+                    id="chat-pergunta"
+                    name="pergunta"
+                    type="text"
+                    maxlength="600"
+                    placeholder="Faça uma pergunta sobre esta análise..."
+                    autocomplete="off"
+                    aria-describedby="chat-erro"
+                  >
+                  <button type="submit" id="chat-enviar" class="btn-chat-enviar">Perguntar</button>
+                </div>
+                <div id="chat-erro" class="erro-campo" role="alert" hidden></div>
+              </form>
+              <p class="nota-chat-rodape">Orientação auxiliar — não substitui inspeção física em campo.</p>
+            </div>
+
+            <details class="sobre-analise">
+              <summary>Sobre esta análise</summary>
+              <div class="sobre-conteudo">
+                <div id="medidor" class="medidor" hidden>
+                  <div class="medidor-topo">
+                    <span>Pontuação do modelo <small>(mínimo: 40%)</small></span>
+                    <strong id="pontuacao"></strong>
+                  </div>
+                  <div class="trilho" aria-hidden="true"><div id="barra"></div></div>
+                  <p id="explicacao" class="nota-interna"></p>
+                </div>
+
+                <div id="termos-bloco" class="subbloco-sobre" hidden>
+                  <h5>Termos reconhecidos</h5>
+                  <div id="termos" class="termos"></div>
+                </div>
+
+                <div id="secao-c-bloco" class="subbloco-sobre">
+                  <h5>Limites e incertezas</h5>
+                  <ul id="secao-c-lista" class="lista-simples"></ul>
+                </div>
+
+                <div class="subbloco-sobre">
+                  <h5>Origem da explicação</h5>
+                  <p id="nota-origem-ia" class="nota-interna"></p>
+                </div>
+
+                <div class="subbloco-sobre">
+                  <h5>Metodologia e categorias suportadas</h5>
+                  <p id="limite" class="nota-interna"></p>
+                  <p class="nota-interna">A classificação de categoria e os critérios de rejeição são 100% locais, baseados no modelo congelado treinado em descrições curtas (<code>FMC-MWO2KG</code>, 12 categorias) e no catálogo técnico derivado de <code>MaintIE</code>, <code>MaintNorm</code>, registros de manutenção (<code>Annotated Logbook</code>) e reclamações reais de motores (<code>NHTSA ODI Engine</code>), sem mistura de esquemas incompatíveis. A camada de explicação e conversa com Gemini é opcional e conta com fallback automático offline.</p>
+                  <ul id="categorias" class="lista-categorias">
+                    <li>Consultando o modelo…</li>
+                  </ul>
+                </div>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ABA 2: USINAGEM / FRESAMENTO (AI4I 2020) -->
+    <section id="painel-operacional" class="painel" role="tabpanel" aria-labelledby="tab-operacional" hidden>
+      <div class="grade">
+        <section class="cartao entrada" aria-labelledby="op-titulo-entrada">
+          <div class="cabecalho-cartao">
+            <h1 id="op-titulo-entrada">Parâmetros de usinagem (fresamento)</h1>
+            <p>Medições de corte e desgaste de ferramenta (base sintética AI4I 2020)</p>
+          </div>
+
+          <form id="form-operacional" novalidate>
+            <fieldset class="grupo-escolha">
+              <legend class="rotulo-campo">Variante da peça usinada</legend>
+              <div id="op-botoes-tipo" class="lista-opcoes" role="group" aria-label="Classe de carga">
+                <button type="button" class="opcao-btn" data-op-tipo-btn="L" aria-pressed="false">Baixa (L)</button>
+                <button type="button" class="opcao-btn ativo" data-op-tipo-btn="M" aria-pressed="true">Média (M)</button>
+                <button type="button" class="opcao-btn" data-op-tipo-btn="H" aria-pressed="false">Alta (H)</button>
+              </div>
+              <select id="op-tipo" name="tipo" hidden>
+                <option value="L">Baixa (L)</option>
+                <option value="M" selected>Média (M)</option>
+                <option value="H">Alta (H)</option>
+              </select>
+            </fieldset>
+
+            <div class="grade-campos">
+              <div class="campo-linha">
+                <label for="op-temp-ar" class="rotulo-campo">Temperatura do ar (°C)</label>
+                <input type="number" id="op-temp-ar" name="temperatura_ar_c" step="0.1" min="-273.14" value="25.0" required>
+              </div>
+
+              <div class="campo-linha">
+                <label for="op-temp-proc" class="rotulo-campo">Temperatura do processo (°C)</label>
+                <input type="number" id="op-temp-proc" name="temperatura_processo_c" step="0.1" min="-273.14" value="35.5" required>
+              </div>
+
+              <div class="campo-linha">
+                <label for="op-rpm" class="rotulo-campo">Rotação do eixo (rpm)</label>
+                <input type="number" id="op-rpm" name="rotacao_rpm" step="1" min="0.1" value="1550" required>
+              </div>
+
+              <div class="campo-linha">
+                <label for="op-torque" class="rotulo-campo">Torque aplicado (Nm)</label>
+                <input type="number" id="op-torque" name="torque_nm" step="0.1" min="0" value="42.0" required>
+              </div>
+
+              <div class="campo-linha campo-inteiro">
+                <label for="op-desgaste" class="rotulo-campo">Desgaste acumulado (min)</label>
+                <input type="number" id="op-desgaste" name="desgaste_min" step="1" min="0" value="30" required>
+              </div>
+            </div>
+
+            <div id="op-erro" class="erro-campo" role="alert" hidden></div>
+
+            <div class="acoes-formulario">
+              <button class="principal" id="op-analisar" type="submit">Analisar grandezas</button>
+              <button class="secundario" id="op-limpar" type="button">Restaurar padrão</button>
+            </div>
+
+            <details class="exemplos-recolhivel">
+              <summary>Testar com cenários de exemplo</summary>
+              <div class="exemplos-lista" role="group" aria-label="Cenários físicos para teste">
+                <button type="button" class="chip-exemplo" data-op-tipo="M" data-op-ar="25.0" data-op-proc="35.5" data-op-rpm="1550" data-op-torque="42.0" data-op-desgaste="30">Operação normal</button>
+                <button type="button" class="chip-exemplo" data-op-tipo="L" data-op-ar="29.5" data-op-proc="37.0" data-op-rpm="1320" data-op-torque="48.0" data-op-desgaste="60">Risco térmico</button>
+                <button type="button" class="chip-exemplo" data-op-tipo="L" data-op-ar="25.0" data-op-proc="35.5" data-op-rpm="1420" data-op-torque="65.0" data-op-desgaste="40">Sobrecarga de potência</button>
+                <button type="button" class="chip-exemplo" data-op-tipo="L" data-op-ar="25.0" data-op-proc="35.5" data-op-rpm="1350" data-op-torque="62.0" data-op-desgaste="210">Sobre-esforço</button>
+                <button type="button" class="chip-exemplo" data-op-tipo="L" data-op-ar="29.8" data-op-proc="37.2" data-op-rpm="1310" data-op-torque="60.0" data-op-desgaste="205">Falha simultânea</button>
+                <button type="button" class="chip-exemplo" data-op-tipo="L" data-op-ar="25.0" data-op-proc="35.5" data-op-rpm="1550" data-op-torque="40.0" data-op-desgaste="225">Desgaste em zona incerta</button>
+                <button type="button" class="chip-exemplo" data-op-tipo="L" data-op-ar="95.0" data-op-proc="40.0" data-op-rpm="4500" data-op-torque="120.0" data-op-desgaste="50">Fora da faixa esperada</button>
+              </div>
+            </details>
+          </form>
+        </section>
+
+        <section class="cartao resultado" aria-labelledby="op-titulo-resultado">
+          <div class="cabecalho-cartao">
+            <h2 id="op-titulo-resultado">Resultado da análise</h2>
+          </div>
+
+          <div id="op-vazio" class="vazio">
+            <h3>Nenhuma condição operacional analisada</h3>
+            <p>Ajuste os parâmetros ao lado e clique em <strong>Analisar grandezas</strong>.</p>
+          </div>
+
+          <div id="op-resultado" hidden aria-live="polite" aria-atomic="true">
+            <div class="bloco-resultado-principal">
+              <span id="op-tipo-badge" class="etiqueta"></span>
+              <h3 id="op-categoria"></h3>
+              <p id="op-explicacao" class="texto-bloco"></p>
+            </div>
+
+            <div id="op-avisos-bloco" class="aviso-inline-alerta" hidden>
+              <ul id="op-avisos-dominio" class="lista-simples"></ul>
+            </div>
+
+            <div class="bloco-secao">
+              <h4 class="titulo-bloco">Grandezas calculadas</h4>
+              <dl class="grade-fisica" id="op-grandezas"></dl>
+            </div>
+
+            <div class="bloco-secao">
+              <h4 class="titulo-bloco">O que verificar</h4>
+              <ul id="op-fatores" class="lista-simples"></ul>
+            </div>
+
+            <details class="sobre-analise">
+              <summary>Sobre esta análise</summary>
+              <div class="sobre-conteudo">
+                <div id="op-risco-bloco" class="risco-resumo">
+                  <div>
+                    <span>Probabilidade estimada de falha geral</span>
+                    <small>Referente apenas ao modelo treinado na base sintética.</small>
+                  </div>
+                  <strong id="op-risco"></strong>
+                </div>
+
+                <div id="op-distribuicao-bloco" class="subbloco-sobre">
+                  <h5>Probabilidade por modo físico</h5>
+                  <div id="op-distribuicao" class="lista-probs"></div>
+                </div>
+
+                <div class="subbloco-sobre">
+                  <h5>Critérios de referência (base sintética AI4I 2020)</h5>
+                  <ul id="op-regras-sinteticas" class="lista-simples"></ul>
+                </div>
+
+                <div class="subbloco-sobre">
+                  <h5>Escopo e validação</h5>
+                  <p id="op-aviso" class="nota-interna"></p>
+                  <p class="nota-interna">Modelo multirrótulo de Floresta Aleatória calibrada treinado em 7.000 registros sem vazamento de rótulos de saída (<code>Machine failure</code>, <code>TWF</code>, <code>HDF</code>, <code>PWF</code>, <code>OSF</code>, <code>RNF</code>) e validado em 1.500 registros de holdout.</p>
+                </div>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ABA 3: VIBRAÇÃO -->
+    <section id="painel-vibracao" class="painel" role="tabpanel" aria-labelledby="tab-vibracao" hidden>
+      <div class="cartao cartao-unico">
+        <div class="cabecalho-cartao">
+          <h1>Análise de vibração em rolamentos</h1>
+          <p>Módulo em preparação para sinais temporais e análise espectral</p>
+        </div>
+
+        <p class="texto-bloco">Este módulo permitirá enviar registros de vibração para inspecionar o sinal no tempo, o espectro de frequências (FFT e envoltória) e identificar indícios compatíveis com defeitos em pistas externa, interna, esferas ou gaiola.</p>
+
+        <div class="bloco-secao">
+          <h2 class="titulo-bloco">O que será avaliado</h2>
+          <ul class="lista-simples">
+            <li>Defeitos na pista externa e na pista interna do rolamento.</li>
+            <li>Desgaste ou dano em elementos rolantes e gaiola.</li>
+            <li>Separação entre vibração normal de operação e assinaturas de falha.</li>
+          </ul>
+        </div>
+
+        <details class="sobre-analise">
+          <summary>Sobre esta análise</summary>
+          <div class="sobre-conteudo">
+            <div class="subbloco-sobre">
+              <h5>Arquitetura técnica prevista</h5>
+              <p class="nota-interna">Leitura de sinais do conjunto <strong>CWRU Bearing Data Center</strong> (rolamento SKF 6205-2RS JEM a 12 kHz e 48 kHz), visualização temporal, janela de Hann, FFT, envoltória de Hilbert e ordens características <code>BPFO</code> (3,5848·f<sub>r</sub>), <code>BPFI</code> (5,4152·f<sub>r</sub>), <code>BSF</code> (2,3567·f<sub>r</sub>) e <code>FTF</code> (0,3983·f<sub>r</sub>).</p>
+            </div>
+            <div class="subbloco-sobre">
+              <h5>Prevenção de vazamento e validação externa</h5>
+              <p class="nota-interna">Divisão agrupada por arquivo/rolamento (<code>GroupSplit</code>) para evitar memorização de janelas vizinhas e validação externa planejada com Paderborn (ISO 6203 a 64 kHz) via normalização adimensional das ordens de frequência.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container rodape-conteudo">
+      <span>Mecânica IA · Ferramenta experimental de apoio à inspeção mecânica</span>
+      <span>Não substitui avaliação por profissional habilitado</span>
+    </div>
+  </footer>
+</body>
+</html>

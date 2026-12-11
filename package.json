@@ -1,0 +1,36 @@
+{
+  "name": "mecanicaia",
+  "version": "1.0.0",
+  "description": "Projeto Avaliativo 3 de Programação para Engenharia Mecânica (UFS). Recebe uma descrição em português, utiliza um modelo treinado em registros de manutenção e sugere uma categoria ou rejeita a entrada. Processamento inteiramente local, sem API paga, sem chatbot e sem treinamento durante as requisições.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview-build": "vite build",
+    "astryx": "astryx",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@astryxdesign/cli": "^0.7.16",
+    "@astryxdesign/core": "^0.7.16",
+    "@astryxdesign/theme-neutral": "^0.7.16",
+    "@stylexjs/stylex": "^0.19.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}

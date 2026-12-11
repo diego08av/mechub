@@ -1,0 +1,1 @@
+import{i as e}from"./index-DUqx4pbU.js";import{b as t}from"./coarsePointer-DnPRdwGY.js";var n=t();function r({content:t,children:r}){return(0,n.jsx)(e,{content:t,placement:`above`,focusTrigger:`always`,children:r})}export{r as default};
