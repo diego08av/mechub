@@ -1,21 +1,33 @@
-# MecHub — Mecânica IA
+# MecHub
+### Do relato de manutenção à exploração de sinais mecânicos.
 
-Aplicação acadêmica de Engenharia Mecânica da Universidade Federal de Sergipe (UFS), com interface web para explorar ocorrências mecânicas, condições de usinagem e sinais de vibração.
+Uma aplicação de Engenharia Mecânica para organizar o que foi observado em campo, explorar condições de usinagem e visualizar sinais de vibração. A interface reúne três caminhos de análise em um só lugar.
 
-## Funcionalidades
+![Exemplo de análise de um relato de manutenção](docs/imagens/atual_textual_classificado.png)
+*Captura de uma versão da interface: o relato menciona vibração e nega superaquecimento.*
 
-- Análise experimental de relatos de manutenção em português.
-- Consulta de condições operacionais de usinagem.
-- Visualização e análise exploratória de sinais de rolamentos.
-- Interface em português e API local.
+## Experimente este caso
 
-## Tecnologias
+> “O motor não está superaquecendo, mas está vibrando muito.”
 
-Python, FastAPI, scikit-learn, NumPy, SciPy, React e TypeScript.
+1. Abra **Análise de relato** e selecione a área e o equipamento.
+2. Descreva a ocorrência em português e solicite a análise.
+3. Leia a ocorrência identificada, as hipóteses para inspeção e as perguntas de acompanhamento.
+4. Complemente a investigação com medições na área de **Dados operacionais**.
 
-## Execução local
+Na captura, a saída destaca **vibração**, considerando a negação de superaquecimento. As hipóteses orientam uma verificação; a causa física exige inspeção.
 
-Requer Python 3.12. Na raiz do projeto, no PowerShell:
+## Três formas de explorar uma ocorrência
+
+| Você tem… | Caminho na aplicação | O que pode consultar |
+| --- | --- | --- |
+| Uma descrição do problema | Análise de relato | Interpretação do texto e pontos a verificar |
+| Medições de operação | Usinagem / Dados operacionais | Avaliação experimental das condições informadas |
+| Um sinal de rolamento | Vibração | Visualizações no tempo e na frequência |
+
+## Executar localmente
+
+Requer **Python 3.12**. No PowerShell, na raiz do projeto:
 
 ```powershell
 py -3.12 -m venv .venv
@@ -23,27 +35,23 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn services.app:app --host 127.0.0.1 --port 8000
 ```
 
-Abra http://127.0.0.1:8000. A classificação depende dos artefatos locais compatíveis, que não acompanham este repositório. O código-fonte, isoladamente, não fornece todos os recursos necessários para uma demonstração completa.
+Abra **http://127.0.0.1:8000**.
 
-A edição pública utiliza respostas locais. A integração conversacional externa e os relatórios de experimentos não acompanham esta cópia.
+**Disponibilidade da demonstração:** os recursos de classificação dependem de artefatos locais compatíveis, que não acompanham esta distribuição. Clonar e iniciar o servidor não habilita todas as análises. As capturas documentam a aplicação em funcionamento e podem apresentar diferenças visuais entre versões.
 
-## Organização
+## Por dentro do projeto
 
-| Pasta | Conteúdo |
-| --- | --- |
-| `services/` | API e processamento |
-| `src/` | Interface React |
-| `templates/` e `static/` | Interface e recursos locais |
-| `docs/imagens/` | Capturas da aplicação |
+**Python · FastAPI · scikit-learn · NumPy · SciPy · React · TypeScript**
 
-## Limitações
+- `services/`: API e processamento das solicitações.
+- `src/`: interface React.
+- `templates/` e `static/`: interface e recursos servidos localmente.
+- `docs/imagens/`: capturas da aplicação.
 
-Projeto experimental e educacional. Não substitui inspeção técnica, não determina causa física de falhas e não está preparado para exposição direta do servidor à internet. O módulo de vibração apresenta resultados exploratórios.
+Projeto acadêmico de Engenharia Mecânica da **Universidade Federal de Sergipe (UFS)**. A análise é experimental e não substitui avaliação por profissional habilitado. O servidor deve ser utilizado em ambiente local.
 
 ## Licença e referências
 
-O código novo segue a [licença do repositório](LICENSE). Dados e recursos de terceiros mantêm seus próprios termos. Os conjuntos originais e os modelos locais não são redistribuídos aqui.
+Consulte a [licença](LICENSE). Recursos de terceiros mantêm seus próprios termos.
 
-Referências: [MWO2KG/Echidna](https://github.com/nlp-tlp/mwo2kg-and-echidna) e [CWRU Bearing Data Center](https://engineering.case.edu/bearingdatacenter).
-
-Esta edição reúne o código de execução da aplicação. Materiais de desenvolvimento interno e preparação dos modelos não fazem parte da distribuição pública.
+Referências: [MWO2KG/Echidna](https://github.com/nlp-tlp/mwo2kg-and-echidna) · [CWRU Bearing Data Center](https://engineering.case.edu/bearingdatacenter).
